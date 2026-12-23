@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#102a24" />
+		<title>12 Pieces Miller</title>
+		<link rel="stylesheet" href="/styles.css?v=2" />
+	</head>
+	<body>
+		<header class="topbar">
+			<a class="wordmark" href="/" aria-label="Morabaraba home">
+				<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+				<span id="game-brand">MORABARABA</span>
+			</a>
+			<div class="topbar-actions">
+				<div class="topbar-note" id="topbar-mode-indicator"><span class="live-dot"></span> <span id="topbar-mode-text">VS COMPUTER (AI)</span></div>
+				<nav class="variant-links" aria-label="Game links">
+					<a class="variant-link" href="/ludo">LUDO</a>
+				</nav>
+			</div>
+		</header>
+
+		<main class="layout">
+			<section class="game-column" aria-labelledby="page-title">
+				<div class="intro-row">
+					<div>
+						<p id="game-eyebrow" class="eyebrow">A SOUTHERN AFRICAN STRATEGY GAME</p>
+						<h1 id="page-title">12 Pieces Miller</h1>
+					</div>
+
+					<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+						<!-- Theme Switcher Pill -->
+						<div class="theme-picker-pill">
+							<span class="theme-picker-icon">🎨</span>
+							<select id="theme-select" class="theme-dropdown" aria-label="Select board theme">
+								<option value="default">🌿 African Green</option>
+								<option value="royal-red">👑 Royal Red</option>
+								<option value="olive-green">🫒 Olive Green</option>
+								<option value="warm-ivory">📜 Warm Ivory</option>
+								<option value="slate-blue">🌊 Slate Blue</option>
+								<option value="classic-white">🏛️ Classic White</option>
+								<option value="warm-beige">🏜️ Warm Beige</option>
+								<option value="ivory-cream">🥛 Ivory Cream</option>
+								<option value="charcoal-gray">🌑 Charcoal Gray</option>
+								<option value="pearl-white">🦪 Pearl White</option>
+								<option value="sky-blue">☁️ Sky Blue</option>
+								<option value="cyan">💎 Cyan</option>
+								<option value="crimson">🍷 Crimson</option>
+								<option value="black">🖤 Black</option>
+								<option value="white">⚪ White</option>
+							</select>
+						</div>
+
+						<!-- 12-Piece Mode Switcher -->
+						<div class="mode-switcher" id="mode-switcher" role="radiogroup" aria-label="Game mode">
+							<button type="button" class="mode-pill active" id="btn-mode-ai">🤖 vs Computer AI</button>
+							<button type="button" class="mode-pill tournament-pill" id="btn-mode-tournament">🏆 World Tournament</button>
+							<button type="button" class="mode-pill" id="btn-mode-local">👥 Local 2P</button>
+							<div class="play-online-dropdown" id="play-online-dropdown">
+								<button type="button" class="mode-pill online-pill" id="btn-play-online">🌐 Play Online</button>
+								<div class="dropdown-menu" id="play-online-menu" hidden>
+									<button type="button" class="dropdown-item" id="dropdown-random-players">🎲 Random Players</button>
+									<button type="button" class="dropdown-item" id="dropdown-create-room">🏠 Create Room</button>
+									<button type="button" class="dropdown-item" id="dropdown-join-room">🔑 Join Room</button>
+									<button type="button" class="dropdown-item" id="dropdown-tournaments">🏆 Tournaments</button>
+									<button type="button" class="dropdown-item" id="dropdown-available-players">👥 Available Online Players</button>
+								</div>
+							</div>
+						</div>
+
+						<!-- Player name entry (AI & Local modes) -->
+						<div class="player-names-bar" id="player-names-bar" aria-label="Player names">
+							<span class="player-names-title">👤 PLAYERS</span>
+							<label class="player-name-field">
+								<span class="player-name-dot red"></span>
+								<input type="text" id="local-red-name" maxlength="24" placeholder="Player 1" aria-label="Red player name" />
+							</label>
+							<label class="player-name-field" id="blue-name-field">
+								<span class="player-name-dot blue"></span>
+								<input type="text" id="local-blue-name" maxlength="24" placeholder="Player 2" aria-label="Blue player name" />
+							</label>
+						</div>
+
+						<button id="new-game" class="new-game-button" type="button">
+							<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.5 9.2A6.6 6.6 0 0 0 4.7 5.7L3 7.4M3 3.8v3.8h3.8M3.5 10.8a6.6 6.6 0 0 0 11.8 3.5l1.7-1.7m0 3.6v-3.8h-3.8" /></svg>
+							<span id="new-game-text">New game</span>
+						</button>
+					</div>
+				</div>
+
+				<!-- Online Multiplayer Lobby & Invite Banner (Phone & PC) -->
+				<section id="online-lobby-bar" class="online-lobby-bar" style="display: none;" aria-label="Online tournament lobby">
+					<div class="online-lobby-header">
+						<div class="online-live-badge">
+							<span class="live-dot"></span>
+							<span>INTERNATIONAL ONLINE MULTIPLAYER</span>
+						</div>
+						<div class="tournament-actions">
+							<button type="button" id="btn-online-hub" class="tournament-action-btn">
+								🔄 Switch Room / Join
+							</button>
+							<button type="button" id="btn-leave-online" class="tournament-action-btn">
+								Exit Online
+							</button>
+						</div>
+					</div>
+
+					<div class="online-invite-grid">
+						<div class="online-info-col">
+							<div class="room-code-display">
+								<span style="font-size: 11px; font-weight: 700; color: #55685d; font-family: 'DM Mono', monospace;">ROOM CODE:</span>
+								<span class="room-code-tag" id="display-room-code">MORA-88</span>
+								<button type="button" class="copy-btn" id="btn-copy-code">📋 Copy Code</button>
+								<button type="button" class="copy-btn" id="btn-copy-link">🔗 Copy Link</button>
+							</div>
+							<div class="share-link-input-wrap">
+								<input type="text" readonly id="display-room-url" class="share-link-input" value="http://localhost:3000" />
+							</div>
+							<div class="online-waiting-indicator" id="online-waiting-status">
+								<span class="radar-pulse"></span>
+								<span id="waiting-status-text">Waiting for opponent to connect on phone or computer...</span>
+							</div>
+						</div>
+
+						<div class="qr-code-col">
+							<div id="qr-code-container" class="qr-canvas"></div>
+							<span class="qr-caption">📱 SCAN WITH PHONE</span>
+						</div>
+					</div>
+				</section>
+
+				<!-- Tournament Matchup Banner (displayed in Tournament mode) -->
+				<section id="tournament-banner" class="tournament-banner" style="display: none;" aria-label="Tournament status">
+					<div class="tournament-header">
+						<div class="tournament-stage-tag">
+							<span class="live-dot"></span>
+							<span id="banner-stage-text">TOP 64 · ROUND 1 OF 6</span>
+						</div>
+						<div class="tournament-timer" id="tournament-timer" aria-label="Match timer">
+							<span>⏱️</span> <span id="timer-val">00:00</span>
+						</div>
+						<div class="tournament-actions">
+							<button type="button" id="btn-toggle-sound" class="tournament-action-btn" title="Toggle audio sound effects">
+								🔊 Sound: ON
+							</button>
+							<button type="button" id="btn-view-bracket" class="tournament-action-btn">
+								📊 View Bracket
+							</button>
+							<button type="button" id="btn-change-tournament" class="tournament-action-btn">
+								⚙️ Change Tier
+							</button>
+						</div>
+					</div>
+
+					<div class="matchup-row">
+						<!-- User Player Card -->
+						<div class="player-card red-side is-turn" id="user-card">
+							<span class="player-flag" id="user-flag">🇿🇦</span>
+							<div class="player-meta">
+								<div class="player-name-row">
+									<span class="player-display-name" id="user-name">Player 1</span>
+									<span class="player-elo" id="user-elo">1500 Elo</span>
+								</div>
+								<span class="player-origin" id="user-origin">Host · Online</span>
+								<div class="player-status-line">
+									<span class="status-ping-dot"></span>
+									<span id="user-status-text">Your turn</span>
+								</div>
+							</div>
+						</div>
+
+						<!-- VS Badge -->
+						<div class="matchup-vs">
+							<span>VS</span>
+							<span class="live-badge">WORLDWIDE MATCH</span>
+						</div>
+
+						<!-- Worldwide Opponent Card -->
+						<div class="player-card blue-side" id="opponent-card">
+							<span class="player-flag" id="opponent-flag">🇧🇼</span>
+							<div class="player-meta">
+								<div class="player-name-row">
+									<span class="player-display-name" id="opponent-name">Kabelo Seretse</span>
+									<span class="player-elo" id="opponent-elo">1860 Elo</span>
+								</div>
+								<span class="player-origin" id="opponent-origin">Gaborone, Botswana</span>
+								<div class="player-status-line">
+									<span class="status-ping-dot" id="opponent-ping"></span>
+									<span id="opponent-status-text">Connected</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="opponent-speech" id="opponent-speech-bubble">
+						<span class="opponent-speech-icon">💬</span>
+						<span id="opponent-speech-text">Opponent connected: "Ready for an honorable Morabaraba battle!"</span>
+					</div>
+
+					<div class="chat-reactions-row" id="chat-reactions-row">
+						<span class="chat-label">Quick Chat:</span>
+						<button type="button" class="chat-pill-btn" data-chat="👋 Hello! Let us play.">👋 Hello</button>
+						<button type="button" class="chat-pill-btn" data-chat="👏 Great move!">👏 Nice move</button>
+						<button type="button" class="chat-pill-btn" data-chat="🤔 Clever defense.">🤔 Defense</button>
+						<button type="button" class="chat-pill-btn" data-chat="🔥 Let us see your mill!">🔥 Challenge</button>
+						<button type="button" class="chat-pill-btn" data-chat="🤝 Well played!">🤝 Well played</button>
+						<button type="button" class="chat-pill-btn" data-chat="custom">✏️ Write a message...</button>
+					</div>
+				</section>
+
+				<div class="game-area">
+					<section class="board-wrap" aria-label="Morabaraba game board">
+						<div class="board" id="board">
+							<svg class="board-lines" viewBox="0 0 600 600" role="img" aria-label="Three nested squares connected at their midpoints and corners">
+								<g class="ring-lines">
+									<path d="M30 30H570V570H30Z M120 120H480V480H120Z M210 210H390V390H210Z" />
+									<path d="M300 30V210 M570 300H390 M300 570V390 M30 300H210" />
+									<path id="diagonal-lines" d="M30 30L210 210 M570 30L390 210 M570 570L390 390 M30 570L210 390" />
+								</g>
+							</svg>
+							<div id="points" class="points"></div>
+							<div class="board-label label-top">N</div>
+							<div class="board-label label-right">E</div>
+							<div class="board-label label-bottom">S</div>
+							<div class="board-label label-left">W</div>
+
+							<!-- Center Board Victory Overlay -->
+							<div id="board-center-overlay" class="board-center-overlay" hidden>
+								<div class="board-victory-content">
+									<div class="board-victory-badge" id="board-victory-badge">🏆 VICTORY</div>
+									<div class="victory-stars-row" id="victory-stars-row" title="Click to pop more firecrackers!">
+										<span class="victory-star red-star">★</span>
+										<span class="victory-firecracker">🧨</span>
+										<span class="victory-star red-star big-star">★</span>
+										<span class="victory-firecracker">💥</span>
+										<span class="victory-star red-star">★</span>
+									</div>
+									<h1 class="board-victory-h1" id="board-victory-text">YOU WON</h1>
+									<p class="board-victory-sub" id="board-victory-reason">Opponent blocked! No legal moves remaining.</p>
+									<button type="button" class="board-victory-btn" id="board-victory-btn">Play Again</button>
+								</div>
+							</div>
+						</div>
+						<div class="board-caption"><span id="intersection-caption">24 intersections</span><span class="caption-rule"></span><span id="piece-caption">12 cows each</span></div>
+
+						<!-- Theme Quick Swatches Bar -->
+						<div class="theme-swatches-bar" id="theme-swatches-bar" role="radiogroup" aria-label="Quick theme swatches">
+							<span class="theme-swatches-title">🎨 THEMES:</span>
+							<div class="theme-swatches-list">
+								<button type="button" class="theme-swatch-dot active" data-theme="default" title="African Green (Default)" style="--dot-color: #12392e; --dot-border: #8bd1a9;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="royal-red" title="Royal Red" style="--dot-color: #78161d; --dot-border: #ffd7d2;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="olive-green" title="Olive Green" style="--dot-color: #3b4a2e; --dot-border: #dbe7d0;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="warm-ivory" title="Warm Ivory" style="--dot-color: #f5eedc; --dot-border: #5a4b36;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="slate-blue" title="Slate Blue" style="--dot-color: #1f3448; --dot-border: #c7e0f4;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="classic-white" title="Classic White" style="--dot-color: #ffffff; --dot-border: #1e293b;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="warm-beige" title="Warm Beige" style="--dot-color: #d8cbbe; --dot-border: #524336;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="ivory-cream" title="Ivory Cream" style="--dot-color: #fdf8eb; --dot-border: #69543d;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="charcoal-gray" title="Charcoal Gray" style="--dot-color: #23272d; --dot-border: #cdd5df;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="pearl-white" title="Pearl White" style="--dot-color: #f4f6fa; --dot-border: #4a5568;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="sky-blue" title="Sky Blue" style="--dot-color: #1d64b4; --dot-border: #e0f2fe;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="cyan" title="Cyan" style="--dot-color: #0d5059; --dot-border: #82f5fe;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="crimson" title="Crimson" style="--dot-color: #99132d; --dot-border: #fed7dc;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="black" title="Black (Onyx)" style="--dot-color: #111315; --dot-border: #8894a0;"></button>
+								<button type="button" class="theme-swatch-dot" data-theme="white" title="Pure White" style="--dot-color: #f8fafc; --dot-border: #334155;"></button>
+							</div>
+						</div>
+					</section>
+
+					<aside class="game-panel" aria-label="Game information">
+						<div class="turn-block" aria-live="polite">
+							<div class="turn-heading"><span class="eyebrow">ON THE MOVE</span><span id="phase-label" class="phase-tag">PLACEMENT</span></div>
+							<div class="turn-player"><span id="turn-disc" class="turn-disc red"></span><span id="turn-name">Red's turn</span></div>
+							<p id="status-message" class="status-message">Place a cow on any open point.</p>
+						</div>
+
+						<div class="scoreboard" aria-label="Piece counts">
+							<div class="score-row" id="red-score-row">
+								<span class="score-disc red"></span>
+								<span class="score-name" id="red-player-label">Red</span>
+								<span class="score-count" id="red-count">12</span>
+								<span class="score-caption">to place</span>
+							</div>
+							<div class="score-row" id="blue-score-row">
+								<span class="score-disc blue"></span>
+								<span class="score-name" id="blue-player-label">Blue</span>
+								<span class="score-count" id="blue-count">12</span>
+								<span class="score-caption">to place</span>
+							</div>
+						</div>
+
+						<div class="rule-note" id="rule-note">
+							<span class="rule-icon" aria-hidden="true">3</span>
+							<p>Make a row of <strong>three</strong> to form a mill and remove one opposing cow.</p>
+						</div>
+
+						<section class="history-section" aria-labelledby="history-title">
+							<div class="section-heading">
+								<h2 id="history-title">Recent games</h2>
+								<span id="history-count" class="history-count">0</span>
+							</div>
+							<div class="history-tabs" id="history-tabs">
+								<button type="button" class="history-tab-btn active" id="tab-matches">Matches</button>
+								<button type="button" class="history-tab-btn" id="tab-players">👤 Players</button>
+								<button type="button" class="history-tab-btn" id="tab-tournaments">🏆 Tournaments</button>
+							</div>
+							<div id="history-list" class="history-list"><p class="empty-history">Your finished games will appear here.</p></div>
+						</section>
+					</aside>
+				</div>
+			</section>
+		</main>
+
+		<!-- Online Multiplayer Hub Modal -->
+		<div id="online-hub-modal" class="modal-overlay" hidden>
+			<div class="modal-dialog">
+				<div class="modal-header">
+					<div class="modal-title-group">
+						<h2>🌐 International Online Tournament</h2>
+						<p>Play Morabaraba live on your phone, tablet, or computer anywhere in the world.</p>
+					</div>
+					<button type="button" class="modal-close-btn" id="btn-close-online-hub" aria-label="Close">✕</button>
+				</div>
+				<div class="modal-body">
+					<!-- Action Mode Selector: Create Room vs Join Room -->
+					<div class="form-section-title">1. Choose Online Action</div>
+					<div class="online-mode-cards" id="online-action-cards">
+						<div class="online-mode-card selected" id="card-action-create" data-action="create">
+							<span class="online-mode-icon">🏆</span>
+							<span class="online-mode-title">Create Match / Room</span>
+							<span class="online-mode-desc">Host a match and invite friends via direct link, phone QR code, or room code.</span>
+						</div>
+						<div class="online-mode-card" id="card-action-join" data-action="join">
+							<span class="online-mode-icon">📱</span>
+							<span class="online-mode-title">Join by Code / Link</span>
+							<span class="online-mode-desc">Enter a 6-character room code from your phone, laptop, or international competitor.</span>
+						</div>
+					</div>
+
+					<!-- Player Profile -->
+					<div style="margin-top: 18px;">
+						<div class="form-section-title">2. Your Competitor Profile</div>
+						<div class="player-config-grid">
+							<div class="form-group">
+								<label for="online-player-name">Player Name</label>
+								<input type="text" id="online-player-name" class="form-input" value="Player 1" maxlength="24" placeholder="Enter your name" />
+							</div>
+							<div class="form-group">
+								<label for="online-player-country">Country / Flag</label>
+								<select id="online-player-country" class="form-select">
+									<option value="🇿🇦 South Africa">🇿🇦 South Africa</option>
+									<option value="🇧🇼 Botswana">🇧🇼 Botswana</option>
+									<option value="🇱🇸 Lesotho">🇱🇸 Lesotho</option>
+									<option value="🇿🇼 Zimbabwe">🇿🇼 Zimbabwe</option>
+									<option value="🇳🇬 Nigeria">🇳🇬 Nigeria</option>
+									<option value="🇰🇪 Kenya">🇰🇪 Kenya</option>
+									<option value="🇬🇧 United Kingdom">🇬🇧 United Kingdom</option>
+									<option value="🇺🇸 United States">🇺🇸 United States</option>
+									<option value="🇩🇪 Germany">🇩🇪 Germany</option>
+									<option value="🇯🇵 Japan">🇯🇵 Japan</option>
+									<option value="🇧🇷 Brazil">🇧🇷 Brazil</option>
+									<option value="🇮🇳 India">🇮🇳 India</option>
+									<option value="🇫🇷 France">🇫🇷 France</option>
+									<option value="🇨🇦 Canada">🇨🇦 Canada</option>
+									<option value="🇦🇺 Australia">🇦🇺 Australia</option>
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<!-- Create Options Section -->
+					<div id="online-create-section" style="margin-top: 18px;">
+						<div class="form-section-title">3. Tournament Bracket Tier</div>
+						<div class="tier-cards-grid" id="online-tier-cards-container">
+							<div class="tier-card" data-tier="top128">
+								<span class="tier-card-badge">128</span>
+								<span class="tier-card-name">Top 128</span>
+								<span class="tier-card-desc">7 Rounds</span>
+							</div>
+							<div class="tier-card selected" data-tier="top64">
+								<span class="tier-card-badge">64</span>
+								<span class="tier-card-name">Top 64</span>
+								<span class="tier-card-desc">6 Rounds</span>
+							</div>
+							<div class="tier-card" data-tier="top32">
+								<span class="tier-card-badge">32</span>
+								<span class="tier-card-name">Top 32</span>
+								<span class="tier-card-desc">5 Rounds</span>
+							</div>
+							<div class="tier-card" data-tier="top16">
+								<span class="tier-card-badge">16</span>
+								<span class="tier-card-name">Top 16</span>
+								<span class="tier-card-desc">4 Rounds</span>
+							</div>
+							<div class="tier-card" data-tier="top8">
+								<span class="tier-card-badge">8</span>
+								<span class="tier-card-name">Top 8</span>
+								<span class="tier-card-desc">Quarter-Finals</span>
+							</div>
+							<div class="tier-card" data-tier="top4">
+								<span class="tier-card-badge">4</span>
+								<span class="tier-card-name">Top 4</span>
+								<span class="tier-card-desc">Semi-Finals</span>
+							</div>
+							<div class="tier-card" data-tier="head-to-head">
+								<span class="tier-card-badge">1v1</span>
+								<span class="tier-card-name">Head to Head</span>
+								<span class="tier-card-desc">Single Duel</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Join Options Section -->
+					<div id="online-join-section" style="margin-top: 18px; display: none;">
+						<div class="form-section-title">3. Enter Room Code</div>
+						<div class="form-group">
+							<label for="online-join-code">6-Character Room Code</label>
+							<input type="text" id="online-join-code" class="form-input" style="font-family:'DM Mono',monospace; font-size:18px; letter-spacing:3px; text-transform:uppercase;" placeholder="e.g. MORA64" maxlength="10" />
+						</div>
+						<div id="online-join-error" style="color: #c93b2b; font-size: 12px; margin-top: 6px; display: none;"></div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn-secondary" id="btn-cancel-online-hub">Cancel</button>
+					<button type="button" class="btn-primary" id="btn-submit-online-hub">🚀 Create Tournament Room</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Tournament Setup Modal -->
+		<div id="tournament-setup-modal" class="modal-overlay" hidden>
+			<div class="modal-dialog">
+				<div class="modal-header">
+					<div class="modal-title-group">
+						<h2>Morabaraba World Tournament</h2>
+						<p>Compete against international players across tournament knockout stages.</p>
+					</div>
+					<button type="button" class="modal-close-btn" id="btn-close-setup" aria-label="Close">✕</button>
+				</div>
+				<div class="modal-body">
+					<div>
+						<div class="form-section-title">1. Your Competitor Profile</div>
+						<div class="player-config-grid">
+							<div class="form-group">
+								<label for="cfg-player-name">Player Name</label>
+								<input type="text" id="cfg-player-name" class="form-input" value="Player 1" maxlength="24" />
+							</div>
+							<div class="form-group">
+								<label for="cfg-player-country">Country / Flag</label>
+								<select id="cfg-player-country" class="form-select">
+									<option value="🇿🇦 South Africa">🇿🇦 South Africa</option>
+									<option value="🇧🇼 Botswana">🇧🇼 Botswana</option>
+									<option value="🇱🇸 Lesotho">🇱🇸 Lesotho</option>
+									<option value="🇿🇼 Zimbabwe">🇿🇼 Zimbabwe</option>
+									<option value="🇳🇬 Nigeria">🇳🇬 Nigeria</option>
+									<option value="🇰🇪 Kenya">🇰🇪 Kenya</option>
+									<option value="🇬🇧 United Kingdom">🇬🇧 United Kingdom</option>
+									<option value="🇺🇸 United States">🇺🇸 United States</option>
+									<option value="🇩🇪 Germany">🇩🇪 Germany</option>
+									<option value="🇯🇵 Japan">🇯🇵 Japan</option>
+									<option value="🇧🇷 Brazil">🇧🇷 Brazil</option>
+									<option value="🇮🇳 India">🇮🇳 India</option>
+									<option value="🇫🇷 France">🇫🇷 France</option>
+									<option value="🇨🇦 Canada">🇨🇦 Canada</option>
+									<option value="🇦🇺 Australia">🇦🇺 Australia</option>
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<div>
+						<div class="form-section-title">2. Choose Starting Tournament Stage</div>
+						<div class="tier-cards-grid" id="tier-cards-container">
+							<!-- Tier 1: Top 128 -->
+							<div class="tier-card" data-tier="top128">
+								<span class="tier-card-badge">128</span>
+								<span class="tier-card-name">Top 128</span>
+								<span class="tier-card-desc">7 Knockout Rounds</span>
+							</div>
+							<!-- Tier 2: Top 64 -->
+							<div class="tier-card selected" data-tier="top64">
+								<span class="tier-card-badge">64</span>
+								<span class="tier-card-name">Top 64</span>
+								<span class="tier-card-desc">6 Knockout Rounds</span>
+							</div>
+							<!-- Tier 3: Top 32 -->
+							<div class="tier-card" data-tier="top32">
+								<span class="tier-card-badge">32</span>
+								<span class="tier-card-name">Top 32</span>
+								<span class="tier-card-desc">5 Knockout Rounds</span>
+							</div>
+							<!-- Tier 4: Top 16 -->
+							<div class="tier-card" data-tier="top16">
+								<span class="tier-card-badge">16</span>
+								<span class="tier-card-name">Top 16</span>
+								<span class="tier-card-desc">4 Knockout Rounds</span>
+							</div>
+							<!-- Tier 5: Top 8 -->
+							<div class="tier-card" data-tier="top8">
+								<span class="tier-card-badge">8</span>
+								<span class="tier-card-name">Top 8</span>
+								<span class="tier-card-desc">Quarter-Finals (3 Rnds)</span>
+							</div>
+							<!-- Tier 6: Top 4 -->
+							<div class="tier-card" data-tier="top4">
+								<span class="tier-card-badge">4</span>
+								<span class="tier-card-name">Top 4</span>
+								<span class="tier-card-desc">Semi-Finals (2 Rnds)</span>
+							</div>
+							<!-- Tier 7: Head to Head -->
+							<div class="tier-card" data-tier="head-to-head">
+								<span class="tier-card-badge">1v1</span>
+								<span class="tier-card-name">Head to Head</span>
+								<span class="tier-card-desc">Grand Final (1 Round)</span>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn-secondary" id="btn-cancel-setup">Cancel</button>
+					<button type="button" class="btn-primary" id="btn-start-tournament">🏆 Enter Tournament</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Interactive Bracket Modal -->
+		<div id="bracket-modal" class="modal-overlay" hidden>
+			<div class="modal-dialog wide-dialog">
+				<div class="modal-header">
+					<div class="modal-title-group">
+						<h2 id="bracket-modal-title">Tournament Knockout Bracket</h2>
+						<p id="bracket-modal-subtitle">Follow your path through worldwide competition</p>
+					</div>
+					<button type="button" class="modal-close-btn" id="btn-close-bracket" aria-label="Close">✕</button>
+				</div>
+				<div class="modal-body">
+					<div class="bracket-scroll-container">
+						<div class="bracket-tree" id="bracket-tree-content"></div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn-secondary" id="btn-dismiss-bracket">Close Bracket</button>
+					<button type="button" class="btn-primary" id="btn-play-bracket-match">⚔️ Play Next Match</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Round Advance / Victory Modal -->
+		<div id="round-victory-modal" class="modal-overlay" hidden>
+			<div class="modal-dialog">
+				<div class="modal-header">
+					<div class="modal-title-group">
+						<h2 id="round-victory-title">Match Won! 🎉</h2>
+						<p id="round-victory-subtitle">Advancing to the next tournament stage</p>
+					</div>
+					<button type="button" class="modal-close-btn" id="btn-close-round" aria-label="Close">✕</button>
+				</div>
+				<div class="modal-body">
+					<div class="celebrate-card">
+						<div class="trophy-icon">⚔️</div>
+						<h3 class="celebrate-title" id="advance-heading">Advancing to Top 32!</h3>
+						<p class="celebrate-subtitle" id="advance-details">You defeated your opponent. Next round matchup is locked in.</p>
+						<div class="stats-highlight-grid">
+							<div class="stat-box">
+								<div class="stat-box-num" id="stat-match-turns">24</div>
+								<div class="stat-box-lbl">Turns Played</div>
+							</div>
+							<div class="stat-box">
+								<div class="stat-box-num" id="stat-match-cows">9</div>
+								<div class="stat-box-lbl">Cows Remaining</div>
+							</div>
+							<div class="stat-box">
+								<div class="stat-box-num" id="stat-match-rating">+35</div>
+								<div class="stat-box-lbl">Rating Gained</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn-secondary" id="btn-inspect-bracket">Inspect Bracket 📊</button>
+					<button type="button" class="btn-primary" id="btn-proceed-next-round">Next Round ▶</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- World Championship Victory Modal -->
+		<div id="champion-modal" class="modal-overlay" hidden>
+			<div class="modal-dialog">
+				<div class="modal-header">
+					<div class="modal-title-group">
+						<h2>🏆 World Tournament Champion!</h2>
+						<p>Global Morabaraba Championship Title</p>
+					</div>
+					<button type="button" class="modal-close-btn" id="btn-close-champion" aria-label="Close">✕</button>
+				</div>
+				<div class="modal-body">
+					<div class="celebrate-card">
+						<div class="trophy-icon">🏆</div>
+						<h3 class="celebrate-title" id="champ-congrats">CONGRATULATIONS!</h3>
+						<p class="celebrate-subtitle" id="champ-desc">You fought through the world's best and claimed the Morabaraba Crown.</p>
+						<div class="stats-highlight-grid">
+							<div class="stat-box">
+								<div class="stat-box-num" id="champ-stat-tier">Top 64</div>
+								<div class="stat-box-lbl">Tournament Tier</div>
+							</div>
+							<div class="stat-box">
+								<div class="stat-box-num" id="champ-stat-matches">6</div>
+								<div class="stat-box-lbl">Matches Won</div>
+							</div>
+							<div class="stat-box">
+								<div class="stat-box-num" id="champ-stat-title">Grandmaster</div>
+								<div class="stat-box-lbl">New Global Title</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn-secondary" id="btn-champ-view-bracket">View Final Bracket 📊</button>
+					<button type="button" class="btn-primary" id="btn-champ-new-tournament">Start New Tournament 🏆</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- VS Match Lobby Modal -->
+		<div id="vs-lobby-modal" class="modal-overlay" hidden>
+			<div class="modal-dialog vs-lobby-dialog">
+				<div class="modal-header">
+					<div class="modal-title-group">
+						<h2>🎮 Matchmaking</h2>
+						<p>Finding your opponent...</p>
+					</div>
+					<button type="button" class="modal-close-btn" id="btn-close-vs-lobby" aria-label="Close">✕</button>
+				</div>
+				<div class="modal-body">
+					<div class="vs-lobby-2p" id="vs-lobby-2p">
+						<div class="vs-player vs-left">
+							<div class="vs-avatar" id="vs-p1-avatar">👑</div>
+							<div class="vs-name" id="vs-p1-name">Player 1</div>
+							<div class="vs-status">Ready</div>
+						</div>
+						<div class="vs-divider">
+							<div class="vs-text">VS</div>
+						</div>
+						<div class="vs-player vs-right">
+							<div class="vs-avatar" id="vs-p2-avatar">❓</div>
+							<div class="vs-name" id="vs-p2-name">???</div>
+							<div class="vs-status" id="vs-p2-status">Searching...</div>
+						</div>
+					</div>
+					<div class="vs-timer">
+						<span class="timer-label">Match starts in:</span>
+						<span class="timer-value" id="vs-timer-val">30</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Online Play Options Modal -->
+		<div id="online-options-modal" class="modal-overlay" hidden>
+			<div class="modal-dialog">
+				<div class="modal-header">
+					<div class="modal-title-group">
+						<h2>🌐 Online Play Options</h2>
+						<p>Choose how you want to play online</p>
+					</div>
+					<button type="button" class="modal-close-btn" id="btn-close-online-options" aria-label="Close">✕</button>
+				</div>
+				<div class="modal-body">
+					<div class="online-options-grid">
+						<div class="online-option-card" id="option-random-players">
+							<span class="online-option-icon">🎲</span>
+							<span class="online-option-title">Random Players</span>
+							<span class="online-option-desc">Match with a random opponent online</span>
+						</div>
+						<div class="online-option-card" id="option-create-room">
+							<span class="online-option-icon">🏠</span>
+							<span class="online-option-title">Create Room</span>
+							<span class="online-option-desc">Create a room to share with friends</span>
+						</div>
+						<div class="online-option-card" id="option-join-room">
+							<span class="online-option-icon">🔑</span>
+							<span class="online-option-title">Join Room</span>
+							<span class="online-option-desc">Enter a room code to join friends</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Available Online Players Modal -->
+		<div id="online-players-modal" class="modal-overlay" hidden>
+			<div class="modal-dialog">
+				<div class="modal-header">
+					<div class="modal-title-group">
+						<h2>👥 Available Online Players</h2>
+						<p>Players currently online and ready to play</p>
+					</div>
+					<button type="button" class="modal-close-btn" id="btn-close-online-players" aria-label="Close">✕</button>
+				</div>
+				<div class="modal-body">
+					<div class="online-players-list" id="online-players-list">
+						<!-- Players will be populated here -->
+					</div>
+					<div class="online-players-empty" id="online-players-empty" hidden>
+						<p>No players currently online</p>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn-secondary" id="btn-refresh-players">🔄 Refresh</button>
+					<button type="button" class="btn-primary" id="btn-close-players-footer">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Player Profile Modal -->
+		<div id="player-profile-modal" class="modal-overlay" hidden>
+			<div class="modal-dialog">
+				<div class="modal-header">
+					<div class="modal-title-group">
+						<h2>👤 Player Profile</h2>
+					</div>
+					<button type="button" class="modal-close-btn" id="btn-close-player-profile" aria-label="Close">✕</button>
+				</div>
+				<div class="modal-body">
+					<div class="player-profile-header">
+						<div class="profile-avatar-large" id="profile-avatar">🎮</div>
+						<div class="profile-info">
+							<h3 class="profile-name" id="profile-name">Player Name</h3>
+							<div class="profile-status" id="profile-status">Online</div>
+						</div>
+					</div>
+					<div class="profile-stats-grid">
+						<div class="profile-stat-card">
+							<div class="stat-icon">🎮</div>
+							<div class="stat-value" id="stat-matches">0</div>
+							<div class="stat-label">Matches</div>
+						</div>
+						<div class="profile-stat-card">
+							<div class="stat-icon">⭐</div>
+							<div class="stat-value" id="stat-points">0</div>
+							<div class="stat-label">Points</div>
+						</div>
+						<div class="profile-stat-card">
+							<div class="stat-icon">🏆</div>
+							<div class="stat-value" id="stat-wins">0</div>
+							<div class="stat-label">Wins</div>
+						</div>
+						<div class="profile-stat-card">
+							<div class="stat-icon">💔</div>
+							<div class="stat-value" id="stat-losses">0</div>
+							<div class="stat-label">Losses</div>
+						</div>
+					</div>
+					<div class="profile-winrate">
+						<div class="winrate-label">Win Rate</div>
+						<div class="winrate-bar">
+							<div class="winrate-fill" id="winrate-fill" style="width: 0%"></div>
+						</div>
+						<div class="winrate-percent" id="winrate-percent">0%</div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn-secondary" id="btn-close-profile-footer">Close</button>
+					<button type="button" class="btn-primary" id="btn-challenge-profile">🎮 Challenge Player</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Custom Chat Message Modal -->
+		<div id="custom-chat-modal" class="modal-overlay" hidden>
+			<div class="modal-dialog custom-chat-dialog">
+				<div class="modal-header">
+					<div class="modal-title-group">
+						<h2>✏️ Write a Message</h2>
+					</div>
+					<button type="button" class="modal-close-btn" id="btn-close-custom-chat" aria-label="Close">✕</button>
+				</div>
+				<div class="modal-body">
+					<div class="form-group">
+						<textarea id="custom-chat-input" class="form-input" maxlength="100" placeholder="Type your message..." rows="3"></textarea>
+						<div class="char-count"><span id="char-count">0</span>/100</div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn-secondary" id="btn-cancel-custom-chat">Cancel</button>
+					<button type="button" class="btn-primary" id="btn-send-custom-chat">Send Message</button>
+				</div>
+			</div>
+		</div>
+
+		<canvas id="confetti-canvas" style="position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:9999;" hidden></canvas>
+		<footer class="footer"><span id="game-footer">Morabaraba</span><span>Strategy, patience, good moves.</span></footer>
+		<script src="/qrcode.js"></script>
+		<script src="/game.js?v=2" defer></script>
+	</body>
+</html>

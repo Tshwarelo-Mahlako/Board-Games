@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#bd905c" />
+    <title>Ludo King - Play Classic Online Ludo</title>
+    <link rel="stylesheet" href="./ludo.css?v=14" />
+  </head>
+  <body class="ludo-king-theme">
+    <!-- Top Navigation Bar -->
+    <header class="lk-topbar">
+      <div class="lk-brand">
+        <span class="lk-crown" aria-hidden="true">👑</span>
+        <div class="lk-brand-text">
+          <span class="lk-title">LUDO KING</span>
+          <span class="lk-subtitle">THE ROYAL RACE GAME</span>
+        </div>
+      </div>
+
+      <div class="lk-topbar-center">
+        <div class="lk-mode-tabs" role="group" aria-label="Game Modes">
+          <button class="lk-tab active" data-mode="ai" type="button">VS COMPUTER</button>
+          <button class="lk-tab" data-mode="pass-4" type="button">PASS & PLAY 4P</button>
+          <button class="lk-tab" data-mode="pass-2" type="button">2 PLAYERS</button>
+          <button class="lk-tab quick-mode-tab" id="quick-mode-toggle" type="button" title="Quick mode: First to get 1 pawn home wins!">
+            ⚡ CLASSIC
+          </button>
+          <div class="lk-online-dropdown">
+            <button class="lk-tab lk-online-tab" id="play-online-btn" type="button" aria-expanded="false" aria-controls="online-menu">
+              🌐 PLAY ONLINE
+            </button>
+            <div class="lk-online-menu" id="online-menu" hidden>
+              <button class="lk-online-menu-item" id="online-2p-btn" type="button">2 Players</button>
+              <button class="lk-online-menu-item" id="online-4p-btn" type="button">4 Players</button>
+              <button class="lk-online-menu-item" id="online-tournament-btn" type="button">Tournaments</button>
+              <button class="lk-online-menu-item" id="online-players-btn" type="button">👥 Available Online Players</button>
+            </div>
+          </div>
+        </div>
+        <div class="lk-position-legend" id="position-legend" hidden>
+          <span class="legend-item"><span class="legend-dot legend-start"></span>Start</span>
+          <span class="legend-item"><span class="legend-dot legend-safe-green"></span>Green ★</span>
+          <span class="legend-item"><span class="legend-dot legend-safe-red"></span>Red ★</span>
+          <span class="legend-item"><span class="legend-dot legend-safe-blue"></span>Blue ★</span>
+          <span class="legend-item"><span class="legend-dot legend-safe-yellow"></span>Yellow ★</span>
+        </div>
+        <div class="lk-player-color-settings">
+          <button class="lk-tab lk-player-color-toggle" id="player-color-toggle" type="button" aria-expanded="false" aria-controls="player-color-panel">
+            PLAYER COLORS
+          </button>
+          <div class="lk-player-color-panel" id="player-color-panel" hidden>
+            <p class="lk-player-color-title">Choose a color for each player</p>
+            <div class="lk-player-color-fields" id="player-color-fields"></div>
+            <p class="lk-player-color-hint">Changing colors starts a new game.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lk-topbar-actions">
+        <button id="sound-toggle-btn" class="lk-icon-btn" type="button" title="Toggle Sound (Mute/Unmute)" aria-label="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="show-positions-btn" class="lk-icon-btn" type="button" title="Show Position Numbers" aria-label="Show Position Numbers">
+          <span id="positions-icon">🔢</span>
+        </button>
+        <button id="rules-btn" class="lk-pill-btn" type="button">RULES</button>
+        <button id="reset-btn" class="lk-pill-btn lk-btn-gold" type="button">NEW GAME</button>
+        <a class="lk-back-btn" href="/">MILLER</a>
+      </div>
+    </header>
+
+    <!-- Main Game Table -->
+    <main class="lk-table-viewport">
+      <!-- Announcement / Toast Banner -->
+      <div id="lk-announcer" class="lk-announcer">
+        <span id="lk-announcer-text">Welcome to Ludo King! Red's turn to roll!</span>
+      </div>
+
+      <!-- Online Tournament Lobby & Invite Banner -->
+      <section id="online-lobby-bar" class="lk-online-lobby" hidden aria-label="Online Ludo Tournament Lobby">
+        <div class="lk-online-lobby-top">
+          <div class="lk-online-badges">
+            <span class="lk-online-pill" id="online-tier-badge">🏆 TOP 16 · ROUND 1</span>
+            <span class="lk-online-code-wrap">
+              ROOM: <strong id="online-room-code-text">LUDO-000</strong>
+            </span>
+            <span class="lk-online-seat-badge" id="online-my-seat-badge">YOU: RED</span>
+          </div>
+          <div class="lk-online-lobby-actions">
+            <button type="button" class="lk-pill-btn lk-btn-gold" id="online-start-now-btn" hidden>▶ START WITH BOTS</button>
+            <button type="button" class="lk-pill-btn" id="online-copy-link-btn">📋 COPY INVITE</button>
+            <button type="button" class="lk-pill-btn" id="online-exit-btn">EXIT ONLINE</button>
+          </div>
+        </div>
+        <div class="lk-online-lobby-body">
+          <div class="lk-online-seats" id="online-seats-list"></div>
+          <div class="lk-online-share">
+            <input type="text" readonly id="online-share-url" class="lk-online-url-input" aria-label="Tournament Invite URL" />
+            <div class="lk-online-qr" id="online-qr-box" title="Scan with your phone to join"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="lk-game-arena">
+        <!-- 4 Corner Player HUDs Flanking the Unobstructed Board -->
+        <div class="lk-board-container">
+
+          <!-- LEFT COLUMN: GREEN (NW) & YELLOW (SW) -->
+          <div class="lk-hud-column lk-hud-left">
+            <div class="lk-player-hud hud-green" id="hud-green" data-player="green">
+              <div class="hud-avatar-wrapper">
+                <svg class="hud-timer-ring" viewBox="0 0 76 76" aria-hidden="true">
+                  <circle class="timer-bg" cx="38" cy="38" r="34" />
+                  <circle class="timer-bar" id="timer-green" cx="38" cy="38" r="34" />
+                </svg>
+                <div class="hud-avatar" id="avatar-green">🦁</div>
+                <span class="hud-role-tag" id="tag-green">BOT</span>
+              </div>
+              <div class="hud-info">
+                <span class="hud-name" id="name-green">Green</span>
+                <span class="hud-status" id="status-green">★ 0/4 Home</span>
+                <div class="hud-progress" aria-label="Green race progress">
+                  <div class="hud-progress-track">
+                    <div class="hud-progress-fill" id="progress-green"></div>
+                  </div>
+                  <span class="hud-progress-pct" id="progress-pct-green">0%</span>
+                </div>
+              </div>
+              <!-- Floating Speech/Emoji Bubble -->
+              <div class="hud-bubble" id="bubble-green" hidden></div>
+            </div>
+
+            <div class="lk-player-hud hud-yellow" id="hud-yellow" data-player="yellow">
+              <div class="hud-avatar-wrapper">
+                <svg class="hud-timer-ring" viewBox="0 0 76 76" aria-hidden="true">
+                  <circle class="timer-bg" cx="38" cy="38" r="34" />
+                  <circle class="timer-bar" id="timer-yellow" cx="38" cy="38" r="34" />
+                </svg>
+                <div class="hud-avatar" id="avatar-yellow">🐯</div>
+                <span class="hud-role-tag" id="tag-yellow">BOT</span>
+              </div>
+              <div class="hud-info">
+                <span class="hud-name" id="name-yellow">Yellow</span>
+                <span class="hud-status" id="status-yellow">★ 0/4 Home</span>
+                <div class="hud-progress" aria-label="Yellow race progress">
+                  <div class="hud-progress-track">
+                    <div class="hud-progress-fill" id="progress-yellow"></div>
+                  </div>
+                  <span class="hud-progress-pct" id="progress-pct-yellow">0%</span>
+                </div>
+              </div>
+              <!-- Floating Speech/Emoji Bubble -->
+              <div class="hud-bubble" id="bubble-yellow" hidden></div>
+            </div>
+          </div>
+
+          <!-- THE LUDO BOARD SVG (15x15 standard grid, 600x600 viewBox) -->
+          <div class="lk-board-wrap">
+            <svg id="ludo-board" class="lk-svg-board" viewBox="0 0 600 600" role="img" aria-label="Classic Wooden Ludo Board">
+              <defs>
+                <filter id="pawn-shadow" x="-30%" y="-25%" width="160%" height="170%">
+                  <feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#1a0e04" flood-opacity="0.45" />
+                </filter>
+                <filter id="pawn-glow" x="-45%" y="-45%" width="190%" height="190%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#ffeb3b" flood-opacity="0.95" />
+                </filter>
+
+                <!-- Vertical Light-Oak Wood Planks Pattern (full 600x600) -->
+                <pattern id="wood-planks" width="600" height="600" patternUnits="userSpaceOnUse">
+                  <!-- 8 vertical planks with warm natural tonal variation -->
+                  <rect x="0" y="0" width="74" height="600" fill="#e6c493" />
+                  <rect x="74" y="0" width="78" height="600" fill="#deb882" />
+                  <rect x="152" y="0" width="72" height="600" fill="#ebd0a4" />
+                  <rect x="224" y="0" width="76" height="600" fill="#e1bd88" />
+                  <rect x="300" y="0" width="75" height="600" fill="#e8c796" />
+                  <rect x="375" y="0" width="73" height="600" fill="#dcb37a" />
+                  <rect x="448" y="0" width="77" height="600" fill="#e6c594" />
+                  <rect x="525" y="0" width="75" height="600" fill="#e0b983" />
+
+                  <!-- Vertical plank seam lines and subtle bevel highlights -->
+                  <g stroke="#9d6d3b" stroke-opacity="0.38" stroke-width="1.1">
+                    <line x1="74" y1="0" x2="74" y2="600" />
+                    <line x1="152" y1="0" x2="152" y2="600" />
+                    <line x1="224" y1="0" x2="224" y2="600" />
+                    <line x1="300" y1="0" x2="300" y2="600" />
+                    <line x1="375" y1="0" x2="375" y2="600" />
+                    <line x1="448" y1="0" x2="448" y2="600" />
+                    <line x1="525" y1="0" x2="525" y2="600" />
+                  </g>
+                  <g stroke="#faeccf" stroke-opacity="0.32" stroke-width="1">
+                    <line x1="75" y1="0" x2="75" y2="600" />
+                    <line x1="153" y1="0" x2="153" y2="600" />
+                    <line x1="225" y1="0" x2="225" y2="600" />
+                    <line x1="301" y1="0" x2="301" y2="600" />
+                    <line x1="376" y1="0" x2="376" y2="600" />
+                    <line x1="449" y1="0" x2="449" y2="600" />
+                    <line x1="526" y1="0" x2="526" y2="600" />
+                  </g>
+
+                  <!-- Organic vertical wood grain fibers & knots -->
+                  <g fill="none" stroke="#996938" stroke-opacity="0.14" stroke-width="1.1">
+                    <path d="M16 0 C11 110 23 220 15 330 S22 490 14 600" />
+                    <path d="M38 0 C44 130 33 250 40 370 S34 510 42 600" />
+                    <path d="M59 0 C54 90 63 210 57 340 S64 490 58 600" />
+                    <path d="M93 0 C100 120 88 260 95 390 S89 520 97 600" />
+                    <path d="M124 0 C118 140 129 270 121 400 S130 510 122 600" />
+                    <path d="M170 0 C164 115 176 235 168 355 S175 495 169 600" />
+                    <path d="M201 0 C208 135 196 265 204 395 S197 515 203 600" />
+                    <path d="M244 0 C238 110 251 240 243 370 S250 500 245 600" />
+                    <path d="M276 0 C282 140 270 280 278 410 S271 520 277 600" />
+                    <path d="M320 0 C313 125 327 250 318 375 S326 500 319 600" />
+                    <path d="M352 0 C359 115 346 245 354 380 S347 510 353 600" />
+                    <path d="M396 0 C390 130 402 260 394 390 S403 515 395 600" />
+                    <path d="M427 0 C434 105 421 235 429 365 S422 495 428 600" />
+                    <path d="M469 0 C463 120 476 250 468 380 S475 505 470 600" />
+                    <path d="M501 0 C508 140 495 270 503 400 S496 520 502 600" />
+                    <path d="M546 0 C539 115 552 245 544 375 S553 505 545 600" />
+                    <path d="M578 0 C585 130 572 260 580 390 S573 515 579 600" />
+                    <!-- Cathedral grain arcs -->
+                    <path d="M98 180 C106 150 116 150 122 180 C115 215 104 215 98 180 Z" />
+                    <path d="M250 430 C257 398 267 398 273 430 C266 462 256 462 250 430 Z" />
+                    <path d="M402 95 C408 70 417 70 422 95 C416 122 407 122 402 95 Z" />
+                    <path d="M476 290 C483 258 493 258 499 290 C492 325 482 325 476 290 Z" />
+                  </g>
+                  <g fill="none" stroke="#fff3db" stroke-opacity="0.24" stroke-width="1.3">
+                    <path d="M28 15 C24 120 33 230 27 340 S34 500 26 595" />
+                    <path d="M111 10 C115 130 106 260 112 390 S107 520 113 595" />
+                    <path d="M186 20 C182 140 191 270 185 400 S192 520 186 595" />
+                    <path d="M261 10 C265 125 256 250 262 375 S257 500 262 595" />
+                    <path d="M336 15 C332 135 341 265 335 395 S342 515 336 595" />
+                    <path d="M412 10 C416 120 407 245 413 370 S408 500 413 595" />
+                    <path d="M485 20 C481 140 490 270 484 400 S491 520 485 595" />
+                    <path d="M562 10 C566 130 557 260 563 390 S558 515 563 595" />
+                  </g>
+                </pattern>
+
+                <!-- Hand-drawn Crayon / Colored-Pencil Cross-Hatch Fills on Wood -->
+                <pattern id="fill-green" width="48" height="48" patternUnits="userSpaceOnUse">
+                  <rect width="48" height="48" fill="#3a923d" />
+                  <g stroke="#ebd1a7" stroke-opacity="0.24" stroke-linecap="round">
+                    <path d="M-4 10 L14 -4 M2 24 L28 2 M12 42 L44 12 M26 50 L52 26" stroke-width="1.2" />
+                    <path d="M-2 36 L22 14 M18 52 L48 24 M34 10 L50 -2" stroke-width="0.8" />
+                    <path d="M4 4 L20 26 M24 2 L44 30 M-4 22 L16 48" stroke-width="0.7" stroke-opacity="0.16" />
+                  </g>
+                  <g stroke="#1b541e" stroke-opacity="0.16" stroke-linecap="round">
+                    <path d="M-2 18 L20 -2 M8 38 L38 8 M20 52 L52 20" stroke-width="1.1" />
+                  </g>
+                </pattern>
+
+                <pattern id="fill-red" width="48" height="48" patternUnits="userSpaceOnUse">
+                  <rect width="48" height="48" fill="#cd2b27" />
+                  <g stroke="#ebd1a7" stroke-opacity="0.24" stroke-linecap="round">
+                    <path d="M-4 10 L14 -4 M2 24 L28 2 M12 42 L44 12 M26 50 L52 26" stroke-width="1.2" />
+                    <path d="M-2 36 L22 14 M18 52 L48 24 M34 10 L50 -2" stroke-width="0.8" />
+                    <path d="M4 4 L20 26 M24 2 L44 30 M-4 22 L16 48" stroke-width="0.7" stroke-opacity="0.16" />
+                  </g>
+                  <g stroke="#781310" stroke-opacity="0.16" stroke-linecap="round">
+                    <path d="M-2 18 L20 -2 M8 38 L38 8 M20 52 L52 20" stroke-width="1.1" />
+                  </g>
+                </pattern>
+
+                <pattern id="fill-yellow" width="48" height="48" patternUnits="userSpaceOnUse">
+                  <rect width="48" height="48" fill="#f3d21b" />
+                  <g stroke="#f9e6ba" stroke-opacity="0.32" stroke-linecap="round">
+                    <path d="M-4 10 L14 -4 M2 24 L28 2 M12 42 L44 12 M26 50 L52 26" stroke-width="1.2" />
+                    <path d="M-2 36 L22 14 M18 52 L48 24 M34 10 L50 -2" stroke-width="0.8" />
+                  </g>
+                  <g stroke="#9b7b08" stroke-opacity="0.14" stroke-linecap="round">
+                    <path d="M-2 18 L20 -2 M8 38 L38 8 M20 52 L52 20 M4 4 L20 26" stroke-width="1.0" />
+                  </g>
+                </pattern>
+
+                <pattern id="fill-blue" width="48" height="48" patternUnits="userSpaceOnUse">
+                  <rect width="48" height="48" fill="#1e62b5" />
+                  <g stroke="#ebd1a7" stroke-opacity="0.24" stroke-linecap="round">
+                    <path d="M-4 10 L14 -4 M2 24 L28 2 M12 42 L44 12 M26 50 L52 26" stroke-width="1.2" />
+                    <path d="M-2 36 L22 14 M18 52 L48 24 M34 10 L50 -2" stroke-width="0.8" />
+                    <path d="M4 4 L20 26 M24 2 L44 30 M-4 22 L16 48" stroke-width="0.7" stroke-opacity="0.16" />
+                  </g>
+                  <g stroke="#0e3468" stroke-opacity="0.18" stroke-linecap="round">
+                    <path d="M-2 18 L20 -2 M8 38 L38 8 M20 52 L52 20" stroke-width="1.1" />
+                  </g>
+                </pattern>
+
+                <!-- Disc Token Radial Gradients -->
+                <radialGradient id="token-grad-red" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#f04c47" />
+                  <stop offset="65%" stop-color="#cf2824" />
+                  <stop offset="100%" stop-color="#9c1815" />
+                </radialGradient>
+                <radialGradient id="token-grad-green" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#52b355" />
+                  <stop offset="65%" stop-color="#318a35" />
+                  <stop offset="100%" stop-color="#1e6121" />
+                </radialGradient>
+                <radialGradient id="token-grad-yellow" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#ffe759" />
+                  <stop offset="65%" stop-color="#f0c713" />
+                  <stop offset="100%" stop-color="#c49a06" />
+                </radialGradient>
+                <radialGradient id="token-grad-blue" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#3e86db" />
+                  <stop offset="65%" stop-color="#1d60b5" />
+                  <stop offset="100%" stop-color="#113e7a" />
+                </radialGradient>
+              </defs>
+
+              <!-- Board Wooden Plank Surface -->
+              <rect class="lk-board-bg" x="0" y="0" width="600" height="600" />
+
+              <!-- Board Quadrant Yards & Tracks -->
+              <g id="yards"></g>
+              <g id="track"></g>
+              <g id="home-lanes"></g>
+
+              <!-- Center Finish Zone (Unobstructed 4 Crayon Triangles) -->
+              <g id="finish-zone">
+                <polygon class="finish-triangle finish-green" points="240,240 300,300 240,360" />
+                <polygon class="finish-triangle finish-red" points="240,240 360,240 300,300" />
+                <polygon class="finish-triangle finish-blue" points="360,240 360,360 300,300" />
+                <polygon class="finish-triangle finish-yellow" points="240,360 360,360 300,300" />
+              </g>
+
+              <!-- Destination Highlight Indicator -->
+              <g id="preview-layer"></g>
+
+              <!-- Dynamic Pawn Tokens Layer -->
+              <g id="tokens"></g>
+
+              <!-- Crisp Outer Board Grid Outline -->
+              <rect class="lk-board-outline" x="1" y="1" width="598" height="598" />
+            </svg>
+            <button class="lk-center-dice" id="center-dice" type="button" aria-label="Roll Red's dice" title="Click or press Space to roll">
+              <span class="lk-dice-cube">
+                <span class="dice-face dice-front"></span>
+                <span class="dice-face dice-back"></span>
+                <span class="dice-face dice-right"></span>
+                <span class="dice-face dice-left"></span>
+                <span class="dice-face dice-top"></span>
+                <span class="dice-face dice-bottom"></span>
+              </span>
+            </button>
+          </div>
+
+          <!-- RIGHT COLUMN: RED (NE) & BLUE (SE) -->
+          <div class="lk-hud-column lk-hud-right">
+            <div class="lk-player-hud hud-red active-turn" id="hud-red" data-player="red">
+              <div class="hud-avatar-wrapper">
+                <svg class="hud-timer-ring" viewBox="0 0 76 76" aria-hidden="true">
+                  <circle class="timer-bg" cx="38" cy="38" r="34" />
+                  <circle class="timer-bar" id="timer-red" cx="38" cy="38" r="34" />
+                </svg>
+                <div class="hud-avatar" id="avatar-red">👑</div>
+                <span class="hud-role-tag" id="tag-red">YOU</span>
+              </div>
+              <div class="hud-info">
+                <span class="hud-name" id="name-red">Red</span>
+                <span class="hud-status" id="status-red">★ 0/4 Home</span>
+                <div class="hud-progress" aria-label="Red race progress">
+                  <div class="hud-progress-track">
+                    <div class="hud-progress-fill" id="progress-red"></div>
+                  </div>
+                  <span class="hud-progress-pct" id="progress-pct-red">0%</span>
+                </div>
+              </div>
+              <!-- Floating Speech/Emoji Bubble -->
+              <div class="hud-bubble" id="bubble-red" hidden></div>
+            </div>
+
+            <div class="lk-player-hud hud-blue" id="hud-blue" data-player="blue">
+              <div class="hud-avatar-wrapper">
+                <svg class="hud-timer-ring" viewBox="0 0 76 76" aria-hidden="true">
+                  <circle class="timer-bg" cx="38" cy="38" r="34" />
+                  <circle class="timer-bar" id="timer-blue" cx="38" cy="38" r="34" />
+                </svg>
+                <div class="hud-avatar" id="avatar-blue">🧙</div>
+                <span class="hud-role-tag" id="tag-blue">BOT</span>
+              </div>
+              <div class="hud-info">
+                <span class="hud-name" id="name-blue">Blue</span>
+                <span class="hud-status" id="status-blue">★ 0/4 Home</span>
+                <div class="hud-progress" aria-label="Blue race progress">
+                  <div class="hud-progress-track">
+                    <div class="hud-progress-fill" id="progress-blue"></div>
+                  </div>
+                  <span class="hud-progress-pct" id="progress-pct-blue">0%</span>
+                </div>
+              </div>
+              <!-- Floating Speech/Emoji Bubble -->
+              <div class="hud-bubble" id="bubble-blue" hidden></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Bottom Action Bar & Emoji Dock -->
+        <div class="lk-action-dock">
+          <!-- Interactive Emoji Reaction Drawer -->
+          <div class="lk-emoji-bar" role="group" aria-label="Reaction Emojis">
+            <button class="lk-emoji-btn" data-emoji="😂" title="Laugh">😂</button>
+            <button class="lk-emoji-btn" data-emoji="😎" title="Cool">😎</button>
+            <button class="lk-emoji-btn" data-emoji="🔥" title="On Fire">🔥</button>
+            <button class="lk-emoji-btn" data-emoji="👏" title="Clap">👏</button>
+            <button class="lk-emoji-btn" data-emoji="😡" title="Angry">😡</button>
+            <button class="lk-emoji-btn" data-emoji="😭" title="Crying">😭</button>
+            <button class="lk-emoji-btn" data-emoji="🎲" title="Lucky!">🎲</button>
+            <button class="lk-emoji-btn" data-emoji="👑" title="King">👑</button>
+            <div class="lk-quick-chat-select-wrap">
+              <select id="lk-quick-chat-select" class="lk-quick-chat-select" aria-label="Quick Chat">
+                <option value="" disabled selected>💬 Quick Chat...</option>
+                <option value="Well Played! 👏">Well Played! 👏</option>
+                <option value="Hurry Up! ⏰">Hurry Up! ⏰</option>
+                <option value="Oops! 🙈">Oops! 🙈</option>
+                <option value="Good Game! 🤝">Good Game! 🤝</option>
+                <option value="Thank You! 🙏">Thank You! 🙏</option>
+                <option value="You can't beat me! 👑">You can't beat me! 👑</option>
+                <option value="custom">✏️ Write a message...</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Victory Modal with Confetti Blast -->
+    <div class="modal-overlay victory-overlay" id="victory-modal" hidden>
+      <div class="victory-card">
+        <div class="confetti-cannon" id="confetti-container" aria-hidden="true"></div>
+        <div class="victory-crown">👑</div>
+        <h2 id="winner-title">Red Wins!</h2>
+        <p id="winner-subtitle">The new King of the Board has been crowned!</p>
+        <div class="victory-stats" id="victory-stats"></div>
+        <button class="primary-btn lk-btn-gold pulse-glow" id="play-again-btn" type="button">PLAY AGAIN</button>
+      </div>
+    </div>
+
+    <!-- Illustrated Rules Modal -->
+    <div class="modal-overlay" id="rules-modal" hidden>
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>👑 Ludo King Rules</h2>
+          <button class="modal-close" id="rules-close" type="button" aria-label="Close Rules">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="rule-block">
+            <h4>🎲 Rolling & Getting Out</h4>
+            <p>You must roll a <strong>6</strong> to move a pawn out of your base yard onto the starting square. When you roll a <strong>6</strong>, you play/count it and <strong>roll again</strong>!</p>
+          </div>
+          <div class="rule-block">
+            <h4>⚔️ Capturing & Safe Stars (★)</h4>
+            <p>Land on an opponent's pawn to <strong>hit/capture</strong> it back to their base and earn an <strong>extra roll</strong>! Pawns on the <strong>8 safe star spaces (★)</strong> and starting arrows are completely safe from capture.</p>
+          </div>
+          <div class="rule-block">
+            <h4>🔄 Turn Order</h4>
+            <p>Turns circulate clockwise: <strong>Red → Blue → Yellow → Green</strong>. After rolling once, the turn passes to the next player unless you rolled a <strong>6</strong> or <strong>hit an opponent</strong>.</p>
+          </div>
+          <div class="rule-block">
+            <h4>🏆 Reaching Home</h4>
+            <p>Travel clockwise around the full board, enter your colored home corridor, and land with an <strong>exact roll</strong> into the center crown to win!</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="primary-btn lk-btn-gold" id="rules-ok-btn" type="button">Let's Play!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Online Play Options Modal -->
+    <div class="modal-overlay" id="online-play-options-modal" hidden>
+      <div class="modal-card lk-online-options-card">
+        <div class="modal-header">
+          <h2 id="online-options-title">🎮 2 Players Online</h2>
+          <button class="modal-close" id="online-options-close" type="button" aria-label="Close Online Options">&times;</button>
+        </div>
+        <div class="modal-body lk-online-options-body">
+          <div class="lk-online-option-card" id="option-random">
+            <div class="lk-option-icon">🎲</div>
+            <div class="lk-option-content">
+              <h3>Random Players</h3>
+              <p>Match with random players automatically</p>
+            </div>
+          </div>
+          <div class="lk-online-option-card" id="option-create">
+            <div class="lk-option-icon">🏠</div>
+            <div class="lk-option-content">
+              <h3>Create Room</h3>
+              <p>Create a room and share the code with friends</p>
+            </div>
+          </div>
+          <div class="lk-online-option-card" id="option-join">
+            <div class="lk-option-icon">🔑</div>
+            <div class="lk-option-content">
+              <h3>Join Room</h3>
+              <p>Enter a room code to join your friends</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VS Match Lobby Modal -->
+    <div class="modal-overlay" id="vs-match-lobby" hidden>
+      <div class="vs-lobby-container vs-lobby-2p">
+        <!-- 2 Player Layout -->
+        <div class="vs-layout-2p">
+          <div class="vs-player-profile vs-player-left">
+            <div class="vs-avatar-wrapper">
+              <div class="vs-avatar" id="vs-left-avatar">👑</div>
+            </div>
+            <div class="vs-player-info">
+              <h3 class="vs-player-name" id="vs-left-name">Player 1</h3>
+              <p class="vs-player-status">Ready</p>
+            </div>
+          </div>
+
+          <div class="vs-center">
+            <div class="vs-text">VS</div>
+            <div class="vs-timer" id="vs-timer">00:30</div>
+          </div>
+
+          <div class="vs-player-profile vs-player-right">
+            <div class="vs-avatar-wrapper">
+              <div class="vs-avatar" id="vs-right-avatar">❓</div>
+            </div>
+            <div class="vs-player-info">
+              <h3 class="vs-player-name" id="vs-right-name">???</h3>
+              <p class="vs-player-status" id="vs-right-status">Searching...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Player Layout -->
+        <div class="vs-layout-4p" hidden>
+          <div class="vs-4p-grid">
+            <div class="vs-player-profile vs-player-p1">
+              <div class="vs-avatar-wrapper">
+                <div class="vs-avatar" id="vs-p1-avatar">👑</div>
+              </div>
+              <div class="vs-player-info">
+                <h3 class="vs-player-name" id="vs-p1-name">Player 1</h3>
+                <p class="vs-player-status">Ready</p>
+              </div>
+            </div>
+
+            <div class="vs-vs-text">VS</div>
+
+            <div class="vs-player-profile vs-player-p2">
+              <div class="vs-avatar-wrapper">
+                <div class="vs-avatar" id="vs-p2-avatar">❓</div>
+              </div>
+              <div class="vs-player-info">
+                <h3 class="vs-player-name" id="vs-p2-name">???</h3>
+                <p class="vs-player-status" id="vs-p2-status">Searching...</p>
+              </div>
+            </div>
+
+            <div class="vs-vs-text">VS</div>
+
+            <div class="vs-player-profile vs-player-p3">
+              <div class="vs-avatar-wrapper">
+                <div class="vs-avatar" id="vs-p3-avatar">❓</div>
+              </div>
+              <div class="vs-player-info">
+                <h3 class="vs-player-name" id="vs-p3-name">???</h3>
+                <p class="vs-player-status" id="vs-p3-status">Searching...</p>
+              </div>
+            </div>
+
+            <div class="vs-vs-text">VS</div>
+
+            <div class="vs-player-profile vs-player-p4">
+              <div class="vs-avatar-wrapper">
+                <div class="vs-avatar" id="vs-p4-avatar">❓</div>
+              </div>
+              <div class="vs-player-info">
+                <h3 class="vs-player-name" id="vs-p4-name">???</h3>
+                <p class="vs-player-status" id="vs-p4-status">Searching...</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="vs-timer-4p">
+            <div class="vs-timer" id="vs-timer-4p">00:30</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Online Ludo Tournament Modal -->
+    <div class="modal-overlay" id="online-tournament-modal" hidden>
+      <div class="modal-card lk-online-modal-card">
+        <div class="modal-header">
+          <h2>🌐 Online Ludo Tournament</h2>
+          <button class="modal-close" id="online-modal-close" type="button" aria-label="Close Online Tournament">&times;</button>
+        </div>
+        <div class="modal-body lk-online-modal-body">
+          <div class="lk-online-action-switch" role="group" aria-label="Tournament Action">
+            <button type="button" class="lk-online-action-btn active" id="online-tab-create">🏆 Host Tournament Room</button>
+            <button type="button" class="lk-online-action-btn" id="online-tab-join">📱 Join by Room Code</button>
+          </div>
+
+          <div class="lk-online-field">
+            <label for="online-player-name">Your Player Name</label>
+            <input type="text" id="online-player-name" class="lk-online-input" maxlength="24" value="Player 1" placeholder="Enter your name" />
+          </div>
+
+          <div id="online-create-fields" class="lk-online-section">
+            <div class="lk-online-row">
+              <div class="lk-online-field">
+                <label for="online-tier-select">Tournament Bracket</label>
+                <select id="online-tier-select" class="lk-online-input">
+                  <option value="head-to-head">Head to Head (Final)</option>
+                  <option value="top4">Top 4 (Semifinals)</option>
+                  <option value="top8">Top 8 (Quarterfinals)</option>
+                  <option value="top16" selected>Top 16 Championship</option>
+                  <option value="top32">Top 32 Masters</option>
+                  <option value="top64">Top 64 World Cup</option>
+                </select>
+              </div>
+              <div class="lk-online-field">
+                <label for="online-player-count">Players Per Match</label>
+                <select id="online-player-count" class="lk-online-input">
+                  <option value="4" selected>4 Players (Red, Blue, Yellow, Green)</option>
+                  <option value="2">2 Players (Red vs Yellow)</option>
+                </select>
+              </div>
+            </div>
+            <label class="lk-online-checkbox">
+              <input type="checkbox" id="online-quick-mode" />
+              <span>Quick Tournament Mode (first pawn home wins the round)</span>
+            </label>
+          </div>
+
+          <div id="online-join-fields" class="lk-online-section" hidden>
+            <div class="lk-online-field">
+              <label for="online-join-code">Tournament Room Code</label>
+              <input type="text" id="online-join-code" class="lk-online-input lk-online-code-input" maxlength="12" placeholder="e.g. LUDO-482" />
+            </div>
+          </div>
+
+          <p class="lk-online-error" id="online-modal-error" hidden></p>
+        </div>
+        <div class="modal-footer lk-online-modal-footer">
+          <button class="lk-pill-btn" id="online-modal-cancel" type="button">Cancel</button>
+          <button class="primary-btn lk-btn-gold" id="online-modal-submit" type="button">🚀 Create Tournament Room</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Chat Message Modal -->
+    <div class="modal-overlay" id="custom-chat-modal" hidden>
+      <div class="modal-card custom-chat-card">
+        <div class="modal-header">
+          <h2>✏️ Write a Message</h2>
+          <button class="modal-close" id="custom-chat-close" type="button" aria-label="Close Custom Chat">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="custom-chat-field">
+            <label for="custom-chat-input">Your Message</label>
+            <textarea id="custom-chat-input" class="custom-chat-textarea" maxlength="100" rows="3" placeholder="Type your message here..."></textarea>
+            <p class="char-count" id="char-count">0/100</p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="lk-pill-btn" id="custom-chat-cancel" type="button">Cancel</button>
+          <button class="primary-btn lk-btn-gold" id="custom-chat-send" type="button">Send Message</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Available Online Players Modal -->
+    <div class="modal-overlay" id="online-players-modal" hidden>
+      <div class="modal-card online-players-card">
+        <div class="modal-header">
+          <h2>👥 Available Online Players</h2>
+          <button class="modal-close" id="online-players-close" type="button" aria-label="Close Online Players">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="online-players-list" id="online-players-list">
+            <!-- Players will be dynamically added here -->
+          </div>
+          <p class="no-players-message" id="no-players-message" hidden>No players currently online</p>
+        </div>
+        <div class="modal-footer">
+          <button class="lk-pill-btn" id="online-players-refresh" type="button">🔄 Refresh</button>
+          <button class="primary-btn lk-btn-gold" id="online-players-close-btn" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Player Profile Modal -->
+    <div class="modal-overlay" id="player-profile-modal" hidden>
+      <div class="modal-card player-profile-card">
+        <div class="modal-header">
+          <h2>👤 Player Profile</h2>
+          <button class="modal-close" id="player-profile-close" type="button" aria-label="Close Player Profile">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="profile-header">
+            <div class="profile-avatar-wrapper">
+              <div class="profile-avatar" id="profile-avatar">👑</div>
+            </div>
+            <div class="profile-info">
+              <h3 class="profile-name" id="profile-name">Player Name</h3>
+              <p class="profile-status" id="profile-status">🟢 Online</p>
+            </div>
+          </div>
+          <div class="profile-stats">
+            <div class="stat-card">
+              <div class="stat-icon">🎮</div>
+              <div class="stat-value" id="stat-matches">0</div>
+              <div class="stat-label">Matches</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">⭐</div>
+              <div class="stat-value" id="stat-points">0</div>
+              <div class="stat-label">Points</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">🏆</div>
+              <div class="stat-value" id="stat-wins">0</div>
+              <div class="stat-label">Wins</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon">💔</div>
+              <div class="stat-value" id="stat-losses">0</div>
+              <div class="stat-label">Losses</div>
+            </div>
+          </div>
+          <div class="profile-winrate">
+            <div class="winrate-bar">
+              <div class="winrate-fill" id="winrate-fill" style="width: 0%"></div>
+            </div>
+            <p class="winrate-text">Win Rate: <span id="winrate-percent">0%</span></p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="lk-pill-btn" id="player-profile-close-btn" type="button">Close</button>
+          <button class="primary-btn lk-btn-gold" id="player-profile-challenge" type="button">Challenge Player</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./qrcode.js" defer></script>
+    <script src="./ludo.js?v=14" defer></script>
+  </body>
+</html>
